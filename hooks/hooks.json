@@ -1,0 +1,4 @@
+{
+  "description": "pii-redactor hooks module",
+  "modules": ["./register.js"]
+}

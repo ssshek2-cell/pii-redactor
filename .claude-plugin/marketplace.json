@@ -1,0 +1,5 @@
+{
+  "name": "pii-redactor-marketplace",
+  "owner": { "name": "ssshek2-cell" },
+  "plugins": [{ "name": "pii-redactor", "source": "./" }]
+}

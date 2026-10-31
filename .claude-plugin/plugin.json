@@ -1,0 +1,6 @@
+{
+  "name": "pii-redactor",
+  "version": "0.1.0",
+  "description": "Finds emails, phone numbers, user ids and secrets in your prompt, shows what it will redact, and sends the redacted prompt after you confirm",
+  "author": { "name": "Shekhar Sharma" }
+}
