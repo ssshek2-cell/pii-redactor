@@ -40,18 +40,17 @@ export function register(on) {
     const { text, found } = redact(e.text)
     if (found.length === 0) return next(e)
 
-    let answer = interactive ? CANCEL : SEND // nobody to ask in claude -p: redact and go
-    if (interactive) {
-      pending = found
+    // always ask: a host that cannot show the question cancels (fail closed), never sends silently
+    let answer = CANCEL
+    pending = found
+    $.ui.invalidate('ui.render')
+    try {
+      answer = await $.ui.ask(question(found), [SEND, CANCEL])
+    } catch {
+      answer = CANCEL // dismissed or unsupported
+    } finally {
+      pending = null
       $.ui.invalidate('ui.render')
-      try {
-        answer = await $.ui.ask(question(found), [SEND, CANCEL])
-      } catch {
-        answer = CANCEL // dismissed
-      } finally {
-        pending = null
-        $.ui.invalidate('ui.render')
-      }
     }
 
     if (answer !== SEND) {
