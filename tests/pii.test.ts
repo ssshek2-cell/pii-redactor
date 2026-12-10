@@ -69,11 +69,11 @@ test('dismissing the question cancels', async ($, on) => {
   expect(out.drop).toMatch(/cancelled/)
 })
 
-test('headless auto-redacts instead of asking', async ($, on) => {
+test('headless cannot ask, so it cancels (fail closed)', async ($, on) => {
   stubs(on, null)
   await $.session.start({ surface: 'terminal', isInteractive: false, cwd: '/work' })
   const out = await $.prompt.submit({ text: 'mail jd@acme.com' })
-  expect(out.text).toBe('mail [REDACTED_EMAIL]')
+  expect(out.drop).toMatch(/cancelled/)
 })
 
 test('#raw bypass sends text as typed without the prefix', async ($, on) => {
