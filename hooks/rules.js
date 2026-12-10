@@ -12,6 +12,8 @@ const NOT_ID = new Set([
 ])
 
 const isPhone = (s) => {
+  // plain decimals like scores (0.8734...) are not phones; dotted phones (415.555.0132) still are
+  if (/^\d+\.\d+$/.test(s)) return false
   const digits = s.replace(/\D/g, '')
   // bare digit runs (timestamps, ids) are not phones: need a separator, +, or parens
   return digits.length >= 10 && digits.length <= 15 && /\D/.test(s)
@@ -25,7 +27,7 @@ const isUserId = (s) => {
 export const SECRET_TYPES = new Set(['PRIVATE_KEY', 'AWS_KEY', 'GITHUB_TOKEN', 'API_KEY', 'JWT', 'BEARER', 'SECRET'])
 
 export const ICONS = {
-  EMAIL: '✉', PHONE: '☎', USERID: '👤',
+  EMAIL: '✉', PHONE: '☎', USERID: '👤', NAME: '👤', EMPLOYEE_ID: '👤',
   PRIVATE_KEY: '🔑', AWS_KEY: '🔑', GITHUB_TOKEN: '🔑', API_KEY: '🔑', JWT: '🔑', BEARER: '🔑', SECRET: '🔑',
 }
 
@@ -40,6 +42,9 @@ const RULES = [
   { label: 'SECRET', re: /\b(?:password|passwd|pwd|secret|api[_-]?key|access[_-]?key|token)\b\s*[:=]\s*["']?([^\s"',;]{6,})/dgi, group: 1 },
   { label: 'EMAIL', re: /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/dg, group: 0 },
   { label: 'USERID', re: /\b(?:user[_\s-]?id|userid|uid|user[_\s-]?name|username)\b\s*[:=]\s*["']?([A-Za-z0-9._@-]+)/dgi, group: 1 },
+  { label: 'NAME', re: /\b(?:first|last|given|family|full|middle)[_\s-]?name\b\s*[:=]\s*["']?([A-Za-z][A-Za-z'.-]*(?:\s+[A-Za-z][A-Za-z'.-]*)?)/dgi, group: 1 },
+  { label: 'EMPLOYEE_ID', re: /\b(?:employee|emp)[_\s-]?(?:number|num|no|id)\b\s*[:=]\s*["']?([A-Za-z0-9-]{4,})/dgi, group: 1 },
+  { label: 'PHONE', re: /\b(?:mobile|cell|business|work|home|telephone|phone)(?:[_\s-]?(?:phone|number|no))?\b\s*[:=]\s*["']?(\+?\d{9,15})(?!\d)/dgi, group: 1 },
   { label: 'USERID', re: /(?<![\w@./\\-])[a-z]{2,}\.[a-z]{2,}(?![\w@(/\\-]|\.\w)/dg, group: 0, check: isUserId },
   { label: 'PHONE', re: /(?<![\w.])\+?\(?\d[\d\s().-]{8,16}\d(?!\w)/dg, group: 0, check: isPhone },
 ]

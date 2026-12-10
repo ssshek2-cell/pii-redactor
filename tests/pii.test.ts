@@ -26,6 +26,21 @@ test('rules: redacts email, phone, labeled and bare user id, secrets; keeps code
   expect(found.length).toBe(6)
 })
 
+test('rules: redacts labeled first and last name', () => {
+  const { text } = redact('user First name=Jane}, user Last name=Doe, location City=Springfield')
+  expect(text).toBe('user First name=[REDACTED_NAME]}, user Last name=[REDACTED_NAME], location City=Springfield')
+})
+
+test('rules: redacts labeled bare-digit phone and employee number', () => {
+  const { text } = redact('user Mobile phone=2125550123, user Employee number=EMP00123, ts 1796828720')
+  expect(text).toBe('user Mobile phone=[REDACTED_PHONE], user Employee number=[REDACTED_EMPLOYEE_ID], ts 1796828720')
+})
+
+test('rules: keeps decimal scores, still redacts dotted phones', () => {
+  const { text } = redact('"chunk_score":0.8734567891, call 415.555.0132')
+  expect(text).toBe('"chunk_score":0.8734567891, call [REDACTED_PHONE]')
+})
+
 test('clean prompt passes through untouched', async ($, on) => {
   stubs(on, 'Send redacted')
   await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/work' })
